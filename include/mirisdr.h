@@ -127,6 +127,17 @@ MIRISDR_API int mirisdr_get_baseband_gain (mirisdr_dev_t *p);           /* extra
 MIRISDR_API int mirisdr_set_bias (mirisdr_dev_t *p, int bias);          /* extra */
 MIRISDR_API int mirisdr_get_bias (mirisdr_dev_t *p);                    /* extra */
 
+/*!
+ * Get cumulative stream statistics derived from the hardware per-block
+ * sample counter. total_samples counts every sample the hardware produced
+ * since streaming started, including lost ones; lost_samples counts samples
+ * that never reached the host (e.g. USB overruns). Both are in units of
+ * I/Q sample pairs. When called from within the read callback, the counts
+ * include the current buffer, so the absolute hardware index of the first
+ * sample of that buffer is total_samples - samples_in_buffer.
+ */
+MIRISDR_API int mirisdr_get_stream_stats (mirisdr_dev_t *p, uint64_t *total_samples, uint64_t *lost_samples); /* extra */
+
 #ifdef __cplusplus
 }
 #endif

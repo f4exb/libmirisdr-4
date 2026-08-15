@@ -19,7 +19,10 @@ static int mirisdr_samples_convert_252_s16 (mirisdr_dev_t *p, unsigned char* buf
 
         /* potenciálně ztracená data */
         if ((i == 0) && (addr != p->addr)) {
-            fprintf(stderr, "%u samples lost, %d, %08x:%08x\n", addr - p->addr, cnt, p->addr, addr);
+            uint32_t lost = addr - p->addr;
+            fprintf(stderr, "%u samples lost, %d, %08x:%08x\n", lost, cnt, p->addr, addr);
+            p->stream_lost += lost;
+            p->stream_total += lost;
         }
 
         /* přeskočíme hlavičku 16 bitů, 252 I+Q párů */
@@ -31,6 +34,7 @@ static int mirisdr_samples_convert_252_s16 (mirisdr_dev_t *p, unsigned char* buf
     }
 
     p->addr = addr + 252;
+    p->stream_total += (uint64_t)i_max * 252;
 
     /* total used bytes */
     return ret * 2;
